@@ -12,16 +12,23 @@ def create_soup(x):
 
 def get_recommendations(title, cosine_sim):
     global result
-    title=title.replace(' ','').lower()
+    
+    title = title.replace(' ','').lower()
+
+    if title not in indices:
+        result = pd.DataFrame({"title": ["Movie not found in dataset"]})
+        return result
+
     idx = indices[title]
     sim_scores = list(enumerate(cosine_sim[idx]))
     sim_scores = sorted(sim_scores, key=lambda x: x[1], reverse=True)
     sim_scores = sim_scores[1:11]
     movie_indices = [i[0] for i in sim_scores]
-    result =  netflix_overall['title'].iloc[movie_indices]
+
+    result = netflix_overall['title'].iloc[movie_indices]
     result = result.to_frame()
-    result = result.reset_index()
-    del result['index']    
+    result = result.reset_index(drop=True)
+
     return result
     
 netflix_overall = pd.read_csv('netflix_titles.csv')
@@ -49,12 +56,17 @@ app = Flask(__name__)
 def index():
     return render_template('index.html') 
 
-@app.route('/about',methods=['POST'])
+@app.route('/about', methods=['POST'])
 def getvalue():
-    moviename = request.form['moviename']
-    get_recommendations(moviename,cosine_sim2)
-    df=result
-    return render_template('result.html',  tables=[df.to_html(classes='data')], titles=df.columns.values)
+    moviename = request.form.get('moviename')
 
+    try:
+        df = get_recommendations(moviename, cosine_sim2)
+        return render_template('result.html',
+                               tables=[df.to_html(classes='data')],
+                               titles=df.columns.values)
+    except Exception as e:
+        return f"Error occurred: {str(e)}"
 if __name__ == '__main__':
     app.run(debug=False)
+
