@@ -13,10 +13,10 @@ def create_soup(x):
 def get_recommendations(title, cosine_sim):
     global result
 
-    title = title.replace(' ', '').lower()
+    title = title.lower().strip()
 
     # Find partial matches
-    matches = [i for i in indices.index if title in i]
+    matches = [i for i in netflix_overall['title'].str.lower() if title in i]
 
     if not matches:
         result = pd.DataFrame({"title": ["Movie not found in dataset"]})
@@ -73,5 +73,6 @@ def getvalue():
         return f"Error occurred: {str(e)}"
 if __name__ == '__main__':
     app.run(debug=False)
+
 
 
