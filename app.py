@@ -12,22 +12,26 @@ def create_soup(x):
 
 def get_recommendations(title, cosine_sim):
     global result
-    
-    title = title.replace(' ','').lower()
 
-    if title not in indices:
+    title = title.replace(' ', '').lower()
+
+    # Find partial matches
+    matches = [i for i in indices.index if title in i]
+
+    if not matches:
         result = pd.DataFrame({"title": ["Movie not found in dataset"]})
         return result
 
-    idx = indices[title]
+    # Take first matched movie
+    idx = indices[matches[0]]
+
     sim_scores = list(enumerate(cosine_sim[idx]))
     sim_scores = sorted(sim_scores, key=lambda x: x[1], reverse=True)
     sim_scores = sim_scores[1:11]
     movie_indices = [i[0] for i in sim_scores]
 
     result = netflix_overall['title'].iloc[movie_indices]
-    result = result.to_frame()
-    result = result.reset_index(drop=True)
+    result = result.to_frame().reset_index(drop=True)
 
     return result
     
@@ -69,4 +73,5 @@ def getvalue():
         return f"Error occurred: {str(e)}"
 if __name__ == '__main__':
     app.run(debug=False)
+
 
